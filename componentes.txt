@@ -1,0 +1,18 @@
+- motor amarelo robótica ok
+- servo motor. ok 
+- node mcu. R$44 ok
+- bateria 18650 ok
+- buzzer ok
+- 2x led vermelho ok
+- 4x led branco ok
+- 4x led amarelo ok
+- 10x 100R ok
+- 1x diodo ok
+- 1x cap 1000uF ok
+
+
+- arame 
+- rebite 
+- ponte h l298 mini. R$8
+- interruptor deslizante
+- Tp4056 tipo-c usb 5v 1a 18650 (https://www.aliexpress.com/p/tesla-landing/index.html?UTABTest=aliabtest116529_13357&src=google&albch=shopping&acnt=768-202-3196&slnk=&plac=&mtctp=&albbt=Google_7_shopping&gclsrc=aw.ds&albagn=888888&ds_e_adid=&ds_e_matchtype=&ds_e_device=c&ds_e_network=x&ds_e_product_group_id=&ds_e_product_id=pt1005005236888266&ds_e_product_merchant_id=107160712&ds_e_product_country=BR&ds_e_product_language=pt&ds_e_product_channel=online&ds_e_product_store_id=&ds_url_v=2&albcp=21106536414&albag=&isSmbAutoCall=false&needSmbHouyi=false&gad_source=1&gad_campaignid=21106537179&gbraid=0AAAAAC_WlP8ObiJ7lBlyZEFJqK3z4qsM8&gclid=CjwKCAjwr5_CBhBlEiwAzfwYuKfn3yEkagMhZDsq86-Di5tU6tRCWc5uAHobpKyyRAlK2uyjjcnPkRoCMdAQAvD_BwE&aff_fcid=2e02b987aac54a1da412118389464c65-1749587274563-03301-UneMJZVf&aff_fsk=UneMJZVf&aff_platform=aaf&sk=UneMJZVf&aff_trace_key=2e02b987aac54a1da412118389464c65-1749587274563-03301-UneMJZVf&terminal_id=47ffa0a344644334875a056b4ed239e2&scenario=c_ppc_item_bridge&productId=1005005236888266&_immersiveMode=true&withMainCard=true&OLP=1108200108_f_group1&o_s_id=1108200108&afSmartRedirect=n). R$10
