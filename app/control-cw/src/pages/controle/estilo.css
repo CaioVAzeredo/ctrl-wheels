@@ -35,7 +35,7 @@ body:has(.controle) {
   clip-path: polygon(50% 8%, 100% 86%, 0 86%);
 }
 
-@media (min-width: 40rem) {
+@media (min-width: 40rem), (min-width: 30rem) and (orientation: landscape) {
   .controle-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
     grid-template-areas:
@@ -52,5 +52,30 @@ body:has(.controle) {
   .controle-analogico-direito {
     justify-self: start;
     margin-left: -0.75rem;
+  }
+}
+
+@media (min-width: 30rem) and (max-height: 26rem) and (orientation: landscape) {
+  .controle {
+    --controle-botao: clamp(1.75rem, 16svh, 3.5rem);
+    --tamanho-analogico: clamp(2.25rem, 26svh, 5rem);
+    padding-block: clamp(0.25rem, 2.5svh, 0.75rem);
+  }
+
+  .controle-layout {
+    row-gap: clamp(0.25rem, 2svh, 0.75rem);
+  }
+
+  .controle-logo {
+    width: clamp(2.25rem, 30svh, 5.5rem);
+    height: clamp(2.25rem, 30svh, 5.5rem);
+  }
+
+  .controle-letras button {
+    font-size: calc(var(--controle-botao) * 0.72);
+  }
+
+  .controle-painel .indicador-bateria {
+    --altura-barra-bateria: 1rem;
   }
 }
