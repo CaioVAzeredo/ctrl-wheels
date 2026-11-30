@@ -1,0 +1,24 @@
+import type { PropriedadesIndicadorBateria } from '../../types/bateria'
+import './estilo.css'
+
+function IndicadorBateria({ nivel, faixa }: PropriedadesIndicadorBateria) {
+  const corTexto = nivel === undefined
+    ? 'text-(--cor-vermelho-texto)'
+    : 'text-(--cor-preenchimento-bateria)'
+
+  return (
+    <div className="indicador-bateria w-full" role="group" aria-label="Bateria" data-faixa={faixa}>
+      <div className="relative h-7 overflow-hidden rounded-full border-4 border-solid border-black bg-black" aria-hidden="true">
+        {nivel !== undefined && (
+          <div className="absolute inset-y-0 left-0 rounded-l-full bg-(--cor-preenchimento-bateria)" style={{ width: `${nivel}%` }} />
+        )}
+        <span className="indicador-bateria-marcadores absolute inset-0 block" />
+      </div>
+      <p className={`mt-1! text-center text-xs font-bold ${corTexto}`}>
+        {nivel === undefined ? 'Bateria indisponível' : `${nivel}%`}
+      </p>
+    </div>
+  )
+}
+
+export default IndicadorBateria

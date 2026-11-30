@@ -1,0 +1,19 @@
+.indicador-bateria {
+  --cor-preenchimento-bateria: var(--cor-verde-bateria);
+}
+
+.indicador-bateria[data-faixa="baixa"] {
+  --cor-preenchimento-bateria: var(--cor-vermelho-bateria);
+}
+
+.indicador-bateria[data-faixa="media"] {
+  --cor-preenchimento-bateria: var(--cor-amarelo-bateria);
+}
+
+.indicador-bateria-marcadores {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(12.5% - 1px),
+    #b5b5b5 calc(12.5% - 1px) 12.5%
+  ) center / 100% 70% no-repeat;
+}

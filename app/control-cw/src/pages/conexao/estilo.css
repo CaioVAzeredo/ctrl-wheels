@@ -1,0 +1,21 @@
+.conexao {
+  --conexao-fundo: #0b0529;
+}
+
+body:has(.conexao) {
+  background: #0b0529;
+}
+
+#root:has(.conexao) {
+  border-inline: 0;
+}
+
+.conexao-titulo {
+  margin: 0;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+

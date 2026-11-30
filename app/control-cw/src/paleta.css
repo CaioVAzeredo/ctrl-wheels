@@ -1,0 +1,15 @@
+:root {
+  --cor-azul-controles: #0B43B7;
+
+  --cor-vermelho-fundo: #B90404;
+  --cor-vermelho-texto: #FF9A9A;
+  --cor-vermelho-bateria: #A72C2C;
+
+  --cor-amarelo-texto: #ECBA1B;
+  --cor-amarelo-bateria: #A7A72C;
+  --cor-amarelo-subtitulo: #A78005;
+
+  --cor-verde-bateria: #208C20;
+  --cor-verde-fundo: #047E00;
+  --cor-verde-texto: #6DFB68;
+}
