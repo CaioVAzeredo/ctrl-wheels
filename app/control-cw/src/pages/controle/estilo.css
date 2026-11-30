@@ -1,0 +1,56 @@
+.controle {
+  --controle-fundo: #0b0529;
+  --controle-botao: clamp(2.625rem, 7.1vw, 4rem);
+  --tamanho-analogico: clamp(4.25rem, 12vw, 7rem);
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body:has(.controle) {
+  background: #0b0529;
+}
+
+#root:has(.controle) {
+  border-inline: 0;
+}
+
+.controle-layout {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "painel painel"
+    "direcional letras"
+    "analogico-esquerdo analogico-direito"
+    "rodape rodape";
+  gap: 1rem 0.5rem;
+}
+
+.controle-direcional { grid-area: direcional; }
+.controle-painel { grid-area: painel; }
+.controle-letras { grid-area: letras; }
+.controle-analogico-esquerdo { grid-area: analogico-esquerdo; }
+.controle-analogico-direito { grid-area: analogico-direito; }
+.controle-rodape { grid-area: rodape; }
+
+.controle-seta {
+  clip-path: polygon(50% 8%, 100% 86%, 0 86%);
+}
+
+@media (min-width: 40rem) {
+  .controle-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+    grid-template-areas:
+      "direcional painel letras"
+      "analogico-esquerdo rodape analogico-direito";
+    gap: 0.75rem 1rem;
+  }
+
+  .controle-analogico-esquerdo {
+    justify-self: end;
+    margin-right: -0.75rem;
+  }
+
+  .controle-analogico-direito {
+    justify-self: start;
+    margin-left: -0.75rem;
+  }
+}
