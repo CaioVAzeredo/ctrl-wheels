@@ -1,9 +1,8 @@
 import type { FaixaBateria } from './bateria'
-import type { DispositivoBluetooth } from './bluetooth'
+import type { EstadoBluetooth } from './bluetooth'
 
 export type PropriedadesConexao = {
-  dispositivosEncontrados?: DispositivoBluetooth[]
-  bluetoothConectado: boolean
+  bluetooth: EstadoBluetooth
   abrirControle: () => void
 }
 
