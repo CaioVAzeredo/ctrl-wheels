@@ -8,6 +8,8 @@ export type PropriedadesConexao = {
 
 export type PropriedadesControle = {
   bluetoothConectado: boolean
+  mensagemBluetooth: string | null
+  enviarComando: EstadoBluetooth['enviarComando']
   nivelBateria?: number
   faixaBateria?: FaixaBateria
   abrirConexao: () => void

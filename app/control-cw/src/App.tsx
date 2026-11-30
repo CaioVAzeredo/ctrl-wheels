@@ -11,7 +11,13 @@ function App() {
   return (
     <main>
       {caminhoAtual === '/controle' ? (
-        <Controle bluetoothConectado={bluetooth.conectado !== null} abrirConexao={() => navegarPara('/')} />
+        <Controle
+          bluetoothConectado={bluetooth.conectado !== null}
+          mensagemBluetooth={bluetooth.mensagem}
+          enviarComando={bluetooth.enviarComando}
+          nivelBateria={bluetooth.nivelBateria}
+          abrirConexao={() => navegarPara('/')}
+        />
       ) : (
         <Conexao bluetooth={bluetooth} abrirControle={() => navegarPara('/controle')} />
       )}

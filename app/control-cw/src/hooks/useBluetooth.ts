@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { abrirConexaoBluetooth, carregarDispositivosPareados, detectarBluetooth, salvarDispositivosPareados } from '../servicos/bluetooth'
-import type { DispositivoBluetooth, DispositivoBluetoothNativo, EstadoBluetooth } from '../types/bluetooth'
+import { abrirConexaoBluetooth, carregarDispositivosPareados, detectarBluetooth, salvarDispositivosPareados, solicitarDispositivoBluetooth } from '../servicos/bluetooth'
+import type { ConexaoBluetoothAtiva, DispositivoBluetooth, DispositivoBluetoothNativo, EstadoBluetooth } from '../types/bluetooth'
 
 function dadosDoDispositivo(dispositivo: DispositivoBluetoothNativo): DispositivoBluetooth {
   return { id: dispositivo.id, nome: dispositivo.name || 'Dispositivo sem nome' }
@@ -11,19 +11,20 @@ export function useBluetooth(): EstadoBluetooth {
   const [encontrados, atualizarEncontrados] = useState<DispositivoBluetooth[]>([])
   const [pareados, atualizarPareados] = useState(carregarDispositivosPareados)
   const [conectado, atualizarConectado] = useState<DispositivoBluetooth | null>(null)
+  const [nivelBateria, atualizarNivelBateria] = useState<number>()
   const [mensagem, atualizarMensagem] = useState<string | null>(null)
   const [operacao, atualizarOperacao] = useState<EstadoBluetooth['operacao']>(null)
   const operacaoEmAndamento = useRef(false)
   const componenteAtivo = useRef(false)
-  const fecharConexao = useRef<(() => void) | null>(null)
+  const conexaoAtiva = useRef<ConexaoBluetoothAtiva | null>(null)
   const dispositivosAutorizados = useRef(new Map<string, DispositivoBluetoothNativo>())
 
   useEffect(() => {
     componenteAtivo.current = true
     return () => {
       componenteAtivo.current = false
-      fecharConexao.current?.()
-      fecharConexao.current = null
+      conexaoAtiva.current?.fechar()
+      conexaoAtiva.current = null
     }
   }, [])
 
@@ -60,13 +61,13 @@ export function useBluetooth(): EstadoBluetooth {
   }
 
   async function procurar() {
-    if (!adaptador || operacaoEmAndamento.current || fecharConexao.current) return
+    if (!adaptador || operacaoEmAndamento.current || conexaoAtiva.current) return
 
     operacaoEmAndamento.current = true
     atualizarOperacao('buscando')
     atualizarMensagem(null)
     try {
-      const dispositivo = await adaptador.requestDevice({ acceptAllDevices: true })
+      const dispositivo = await solicitarDispositivoBluetooth(adaptador)
       if (!componenteAtivo.current) return
 
       registrarDispositivo(dispositivo)
@@ -94,7 +95,7 @@ export function useBluetooth(): EstadoBluetooth {
   }
 
   async function conectar(id: string) {
-    if (!adaptador || operacaoEmAndamento.current || fecharConexao.current) return
+    if (!adaptador || operacaoEmAndamento.current || conexaoAtiva.current) return
 
     const pareado = pareados.find((dispositivo) => dispositivo.id === id)
     if (!pareado) return
@@ -105,7 +106,7 @@ export function useBluetooth(): EstadoBluetooth {
     try {
       let dispositivo = dispositivosAutorizados.current.get(id)
       if (!dispositivo) {
-        const escolhido = await adaptador.requestDevice({ acceptAllDevices: true })
+        const escolhido = await solicitarDispositivoBluetooth(adaptador)
         if (!componenteAtivo.current) return
 
         registrarDispositivo(escolhido)
@@ -119,19 +120,21 @@ export function useBluetooth(): EstadoBluetooth {
         dispositivo = escolhido
       }
 
-      const fechar = await abrirConexaoBluetooth(dispositivo, () => {
-        fecharConexao.current = null
+      const conexao = await abrirConexaoBluetooth(dispositivo, () => {
+        conexaoAtiva.current = null
         atualizarConectado(null)
+        atualizarNivelBateria(undefined)
         atualizarMensagem('A conexão Bluetooth foi perdida. Você pode conectar novamente.')
       })
 
       if (!componenteAtivo.current) {
-        fechar()
+        conexao.fechar()
         return
       }
 
-      fecharConexao.current = fechar
+      conexaoAtiva.current = conexao
       atualizarConectado(dadosDoDispositivo(dispositivo))
+      conexao.acompanharBateria(atualizarNivelBateria)
     } catch (erro) {
       if (!componenteAtivo.current) return
 
@@ -147,10 +150,32 @@ export function useBluetooth(): EstadoBluetooth {
   }
 
   function desconectar() {
-    fecharConexao.current?.()
-    fecharConexao.current = null
+    conexaoAtiva.current?.fechar()
+    conexaoAtiva.current = null
     atualizarConectado(null)
+    atualizarNivelBateria(undefined)
     atualizarMensagem(null)
+  }
+
+  async function enviarComando(comando: string, canal?: string) {
+    const conexao = conexaoAtiva.current
+    if (!conexao) return
+
+    try {
+      await conexao.enviar(comando, canal)
+      if (conexaoAtiva.current === conexao) atualizarMensagem(null)
+    } catch (erro) {
+      if (conexaoAtiva.current !== conexao) return
+
+      if (erro instanceof DOMException && erro.name === 'SecurityError') {
+        atualizarMensagem('Desconecte, clique em Procurar e selecione o ESP32 para autorizar o serviço de teste.')
+      } else if (erro instanceof DOMException && erro.name === 'NotFoundError') {
+        atualizarMensagem('Serviço BLE de teste não encontrado. Confira se o ESP32 está com o sketch atualizado.')
+      } else {
+        const detalhe = erro instanceof Error ? erro.message : ''
+        atualizarMensagem(`Não foi possível enviar o botão ${comando}. ${detalhe}`.trim())
+      }
+    }
   }
 
   function removerPareado(id: string) {
@@ -166,6 +191,7 @@ export function useBluetooth(): EstadoBluetooth {
     encontrados,
     pareados,
     conectado,
+    nivelBateria,
     indisponibilidade,
     mensagem,
     operacao,
@@ -174,5 +200,6 @@ export function useBluetooth(): EstadoBluetooth {
     removerPareado,
     conectar,
     desconectar,
+    enviarComando,
   }
 }
