@@ -8,7 +8,7 @@ function IndicadorBateria({ nivel, faixa }: PropriedadesIndicadorBateria) {
 
   return (
     <div className="indicador-bateria w-full" role="group" aria-label="Bateria" data-faixa={faixa}>
-      <div className="relative h-7 overflow-hidden rounded-full border-4 border-solid border-black bg-black" aria-hidden="true">
+      <div className="relative h-[var(--altura-barra-bateria,1.75rem)] overflow-hidden rounded-full border-4 border-solid border-black bg-black" aria-hidden="true">
         {nivel !== undefined && (
           <div className="absolute inset-y-0 left-0 rounded-l-full bg-(--cor-preenchimento-bateria)" style={{ width: `${nivel}%` }} />
         )}

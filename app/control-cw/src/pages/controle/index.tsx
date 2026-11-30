@@ -40,7 +40,7 @@ function Controle({ bluetoothConectado, nivelBateria, faixaBateria, abrirConexao
         </div>
 
         <div className="controle-painel grid w-full max-w-md justify-items-center justify-self-center">
-          <Logo className="size-20 sm:size-24" />
+          <Logo className="controle-logo size-20 sm:size-24" />
           <IndicadorBateria nivel={nivelBateria} faixa={faixaBateria} />
         </div>
 
