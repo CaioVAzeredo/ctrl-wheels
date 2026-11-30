@@ -1,7 +1,13 @@
 import { useArrasteCircular } from '../../hooks/useArrasteCircular'
 
-function Analogico({ nome, className = '' }: { nome: string; className?: string }) {
-  const { posicao, pressionarPonteiro, acompanharPonteiro, soltarPonteiro } = useArrasteCircular(0.4)
+type PropriedadesAnalogico = {
+  nome: string
+  className?: string
+  aoMover?: (horizontal: number, vertical: number) => void
+}
+
+function Analogico({ nome, className = '', aoMover }: PropriedadesAnalogico) {
+  const { posicao, pressionarPonteiro, acompanharPonteiro, soltarPonteiro } = useArrasteCircular(0.4, aoMover)
 
   return (
     <div

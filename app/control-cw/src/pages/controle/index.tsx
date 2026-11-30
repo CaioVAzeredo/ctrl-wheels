@@ -12,29 +12,38 @@ const estiloLetra = `${estiloBotao} rounded-full bg-(--cor-azul-controles) text-
 const estiloDirecao = `${estiloBotao} bg-transparent`
 const estiloSeta = 'controle-seta block size-[88%] bg-(--cor-azul-controles)'
 
-function Controle({ bluetoothConectado, nivelBateria, faixaBateria, abrirConexao }: PropriedadesControle) {
+function Controle({ bluetoothConectado, mensagemBluetooth, enviarComando, nivelBateria, faixaBateria, abrirConexao }: PropriedadesControle) {
   const corBluetooth = bluetoothConectado ? 'bg-(--cor-verde-fundo)' : 'bg-(--cor-vermelho-fundo)'
+
+  function abrirOpcoes() {
+    void enviarComando('OPTIONS')
+    abrirConexao()
+  }
+
+  function enviarPosicaoAnalogico(lado: 'E' | 'D', horizontal: number, vertical: number) {
+    void enviarComando(`ANALOG ${lado} ${horizontal} ${vertical}`, lado)
+  }
 
   return (
     <section
-      className="controle flex min-h-svh items-center justify-center bg-(--controle-fundo) px-4 py-5 select-none sm:px-6"
+      className="controle flex min-h-svh flex-col items-center justify-center bg-(--controle-fundo) px-4 py-5 select-none sm:px-6"
       aria-label="Controle do veículo"
     >
       <div className="controle-layout grid w-full max-w-5xl items-start">
         <div className="controle-direcional grid grid-cols-3 gap-1 justify-self-center" role="group" aria-label="Direcional">
-          <Botao className={`${estiloDirecao} col-start-2`} aria-label="Frente">
+          <Botao className={`${estiloDirecao} col-start-2`} aria-label="Frente" onClick={() => enviarComando('FRENTE')}>
             <span className={estiloSeta} aria-hidden="true" />
           </Botao>
-          <Botao className={`${estiloDirecao} col-start-1 row-start-2`} aria-label="Esquerda">
+          <Botao className={`${estiloDirecao} col-start-1 row-start-2`} aria-label="Esquerda" onClick={() => enviarComando('ESQUERDA')}>
             <span className={`${estiloSeta} -rotate-90`} aria-hidden="true" />
           </Botao>
-          <Botao className={`${estiloDirecao} col-start-2 row-start-2`} aria-label="Botão central do direcional">
+          <Botao className={`${estiloDirecao} col-start-2 row-start-2`} aria-label="Botão central do direcional" onClick={() => enviarComando('CENTRO')}>
             <span className="size-[65%] rounded-full bg-(--cor-azul-controles)" aria-hidden="true" />
           </Botao>
-          <Botao className={`${estiloDirecao} col-start-3 row-start-2`} aria-label="Direita">
+          <Botao className={`${estiloDirecao} col-start-3 row-start-2`} aria-label="Direita" onClick={() => enviarComando('DIREITA')}>
             <span className={`${estiloSeta} rotate-90`} aria-hidden="true" />
           </Botao>
-          <Botao className={`${estiloDirecao} col-start-2 row-start-3`} aria-label="Ré">
+          <Botao className={`${estiloDirecao} col-start-2 row-start-3`} aria-label="Ré" onClick={() => enviarComando('RE')}>
             <span className={`${estiloSeta} rotate-180`} aria-hidden="true" />
           </Botao>
         </div>
@@ -45,19 +54,27 @@ function Controle({ bluetoothConectado, nivelBateria, faixaBateria, abrirConexao
         </div>
 
         <div className="controle-letras grid grid-cols-3 gap-1 justify-self-center" role="group" aria-label="Botões do controle">
-          <Botao className={`${estiloLetra} col-start-2`}>A</Botao>
-          <Botao className={`${estiloLetra} col-start-1 row-start-2`}>X</Botao>
-          <Botao className={`${estiloLetra} col-start-3 row-start-2`}>Y</Botao>
-          <Botao className={`${estiloLetra} col-start-2 row-start-3`}>B</Botao>
+          <Botao className={`${estiloLetra} col-start-2`} onClick={() => enviarComando('A')}>A</Botao>
+          <Botao className={`${estiloLetra} col-start-1 row-start-2`} onClick={() => enviarComando('X')}>X</Botao>
+          <Botao className={`${estiloLetra} col-start-3 row-start-2`} onClick={() => enviarComando('Y')}>Y</Botao>
+          <Botao className={`${estiloLetra} col-start-2 row-start-3`} onClick={() => enviarComando('B')}>B</Botao>
         </div>
 
-        <Analogico nome="Analógico esquerdo" className="controle-analogico-esquerdo justify-self-center" />
-        <Analogico nome="Analógico direito" className="controle-analogico-direito justify-self-center" />
+        <Analogico
+          nome="Analógico esquerdo"
+          className="controle-analogico-esquerdo justify-self-center"
+          aoMover={(horizontal, vertical) => enviarPosicaoAnalogico('E', horizontal, vertical)}
+        />
+        <Analogico
+          nome="Analógico direito"
+          className="controle-analogico-direito justify-self-center"
+          aoMover={(horizontal, vertical) => enviarPosicaoAnalogico('D', horizontal, vertical)}
+        />
 
         <div className="controle-rodape flex items-center justify-center gap-3 self-end">
           <Botao
             className={`${estiloPressionavel} rounded-full bg-(--cor-azul-controles) px-3 py-1 text-sm leading-none font-bold text-(--cor-amarelo-texto)`}
-            onClick={abrirConexao}
+            onClick={abrirOpcoes}
           >
             OPTIONS
           </Botao>
@@ -67,6 +84,11 @@ function Controle({ bluetoothConectado, nivelBateria, faixaBateria, abrirConexao
           </span>
         </div>
       </div>
+      {mensagemBluetooth && (
+        <p className="max-w-md px-2 pt-2 text-center text-sm text-(--cor-vermelho-texto)" role="status">
+          {mensagemBluetooth}
+        </p>
+      )}
     </section>
   )
 }
