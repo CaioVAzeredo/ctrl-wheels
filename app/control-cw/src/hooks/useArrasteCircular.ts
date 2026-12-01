@@ -10,6 +10,21 @@ export function useArrasteCircular(limiteProporcional: number, aoMover?: (horizo
     if (ponteiroAtivo.current !== null) aoMover?.(0, 0)
   })
 
+  const repetirPosicao = useEffectEvent(() => {
+    if (ponteiroAtivo.current === null) return
+
+    const { horizontal, vertical } = ultimaPosicaoEnviada.current
+    if (horizontal !== 0 || vertical !== 0) aoMover?.(horizontal, vertical)
+  })
+
+  const [arrastando, atualizarArrastando] = useState(false)
+  useEffect(() => {
+    if (!arrastando) return
+
+    const intervalo = window.setInterval(() => repetirPosicao(), 100)
+    return () => window.clearInterval(intervalo)
+  }, [arrastando])
+
   useEffect(() => () => centralizarAoSair(), [])
 
   function acompanharPonteiro(evento: PointerEvent<HTMLElement>) {
@@ -41,6 +56,7 @@ export function useArrasteCircular(limiteProporcional: number, aoMover?: (horizo
 
     evento.currentTarget.setPointerCapture(evento.pointerId)
     ponteiroAtivo.current = evento.pointerId
+    atualizarArrastando(true)
     acompanharPonteiro(evento)
   }
 
@@ -48,6 +64,7 @@ export function useArrasteCircular(limiteProporcional: number, aoMover?: (horizo
     if (ponteiroAtivo.current !== evento.pointerId) return
 
     ponteiroAtivo.current = null
+    atualizarArrastando(false)
     atualizarPosicao({ horizontal: 0, vertical: 0 })
     ultimaPosicaoEnviada.current = { horizontal: 0, vertical: 0 }
     aoMover?.(0, 0)
