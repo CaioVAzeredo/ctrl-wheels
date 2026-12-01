@@ -3,6 +3,7 @@ import Botao from '../../components/botao'
 import IconeBluetooth from '../../components/icone-bluetooth'
 import IndicadorBateria from '../../components/indicador-bateria'
 import Logo from '../../components/logo'
+import { useBotaoPressionado } from '../../hooks/useBotaoPressionado'
 import type { PropriedadesControle } from '../../types/paginas'
 import './estilo.css'
 
@@ -14,6 +15,18 @@ const estiloSeta = 'controle-seta block size-[88%] bg-(--cor-azul-controles)'
 
 function Controle({ bluetoothConectado, mensagemBluetooth, enviarComando, nivelBateria, faixaBateria, abrirConexao }: PropriedadesControle) {
   const corBluetooth = bluetoothConectado ? 'bg-(--cor-verde-fundo)' : 'bg-(--cor-vermelho-fundo)'
+  const freio = useBotaoPressionado(
+    () => enviarComando('FREIO_ON'),
+    () => enviarComando('FREIO_OFF'),
+    () => {
+      void enviarComando('ANALOG E 0 0', 'E')
+      void enviarComando('FREIO_OFF')
+    },
+  )
+  const lampejo = useBotaoPressionado(
+    () => enviarComando('LAMPEJO_ON'),
+    () => enviarComando('LAMPEJO_OFF'),
+  )
 
   function abrirOpcoes() {
     void enviarComando('OPTIONS')
@@ -31,7 +44,7 @@ function Controle({ bluetoothConectado, mensagemBluetooth, enviarComando, nivelB
     >
       <div className="controle-layout grid w-full max-w-5xl items-start">
         <div className="controle-direcional grid grid-cols-3 gap-1 justify-self-center" role="group" aria-label="Direcional">
-          <Botao className={`${estiloDirecao} col-start-2`} aria-label="Frente" onClick={() => enviarComando('FRENTE')}>
+          <Botao className={`${estiloDirecao} col-start-2`} aria-label="Luz alta" onClick={() => enviarComando('LUZ_ALTA')}>
             <span className={estiloSeta} aria-hidden="true" />
           </Botao>
           <Botao className={`${estiloDirecao} col-start-1 row-start-2`} aria-label="Esquerda" onClick={() => enviarComando('ESQUERDA')}>
@@ -43,7 +56,11 @@ function Controle({ bluetoothConectado, mensagemBluetooth, enviarComando, nivelB
           <Botao className={`${estiloDirecao} col-start-3 row-start-2`} aria-label="Direita" onClick={() => enviarComando('DIREITA')}>
             <span className={`${estiloSeta} rotate-90`} aria-hidden="true" />
           </Botao>
-          <Botao className={`${estiloDirecao} col-start-2 row-start-3`} aria-label="Ré" onClick={() => enviarComando('RE')}>
+          <Botao
+            className={`${estiloDirecao} col-start-2 row-start-3 touch-none!`}
+            aria-label="Lampejo de luz alta"
+            {...lampejo}
+          >
             <span className={`${estiloSeta} rotate-180`} aria-hidden="true" />
           </Botao>
         </div>
@@ -57,7 +74,13 @@ function Controle({ bluetoothConectado, mensagemBluetooth, enviarComando, nivelB
           <Botao className={`${estiloLetra} col-start-2`} onClick={() => enviarComando('A')}>A</Botao>
           <Botao className={`${estiloLetra} col-start-1 row-start-2`} onClick={() => enviarComando('X')}>X</Botao>
           <Botao className={`${estiloLetra} col-start-3 row-start-2`} onClick={() => enviarComando('Y')}>Y</Botao>
-          <Botao className={`${estiloLetra} col-start-2 row-start-3`} onClick={() => enviarComando('B')}>B</Botao>
+          <Botao
+            className={`${estiloLetra} col-start-2 row-start-3 touch-none!`}
+            aria-label="Freio (B)"
+            {...freio}
+          >
+            B
+          </Botao>
         </div>
 
         <Analogico
