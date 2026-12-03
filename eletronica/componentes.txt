@@ -13,6 +13,7 @@
 - interruptor deslizante ok
 - Tp4056 antigo 
 
+- barra de pinos fêmea
 - regulador de tensão 3.3v
 - arame 
 - rebite 
