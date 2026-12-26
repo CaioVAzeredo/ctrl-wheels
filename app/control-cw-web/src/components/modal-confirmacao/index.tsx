@@ -24,7 +24,7 @@ function ModalConfirmacao({ titulo, mensagem, rotuloConfirmar, confirmar, cancel
 
   return (
     <dialog
-      className="box-border w-[calc(100%_-_2rem)] max-w-sm rounded-2xl border-0 bg-[#0b0529] p-5 text-left text-white backdrop:bg-black/65"
+      className="box-border w-[calc(100%_-_2rem)] max-w-sm rounded-2xl border-0 bg-(--cor-fundo-app) p-5 text-left text-white backdrop:bg-black/65"
       ref={modal}
       aria-labelledby={tituloId}
       aria-describedby={mensagemId}

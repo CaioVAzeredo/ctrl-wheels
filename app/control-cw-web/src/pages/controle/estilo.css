@@ -1,13 +1,8 @@
 .controle {
-  --controle-fundo: #0b0529;
   --controle-botao: clamp(2.625rem, 7.1vw, 4rem);
   --tamanho-analogico: clamp(4.25rem, 12vw, 7rem);
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
-}
-
-body:has(.controle) {
-  background: #0b0529;
 }
 
 #root:has(.controle) {
@@ -35,7 +30,37 @@ body:has(.controle) {
   clip-path: polygon(50% 8%, 100% 86%, 0 86%);
 }
 
-@media (min-width: 40rem), (min-width: 30rem) and (orientation: landscape) {
+@media (orientation: portrait) {
+  .controle {
+    --controle-botao: clamp(2.375rem, min(11.5vw, 6.5svh), 3.125rem);
+    --tamanho-analogico: clamp(3.25rem, min(17vw, 9svh), 5rem);
+    block-size: max(100svh, 30rem);
+  }
+
+  .controle-layout {
+    flex: 1 1 0;
+    min-block-size: 0;
+    max-block-size: 54rem;
+    grid-template-rows:
+      minmax(min-content, 36fr)
+      minmax(min-content, 41fr)
+      minmax(min-content, 9fr)
+      minmax(min-content, 14fr);
+    align-items: center;
+    row-gap: clamp(0.25rem, 1.2svh, 0.75rem);
+  }
+
+  .controle-logo {
+    width: clamp(5rem, min(27vw, 15svh), 7rem);
+    height: auto;
+  }
+
+  .controle-rodape {
+    align-self: center;
+  }
+}
+
+@media (min-width: 30rem) and (orientation: landscape) {
   .controle-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
     grid-template-areas:

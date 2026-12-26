@@ -39,7 +39,7 @@ function Controle({ bluetoothConectado, mensagemBluetooth, enviarComando, nivelB
 
   return (
     <section
-      className="controle flex min-h-svh flex-col items-center justify-center bg-(--controle-fundo) px-4 py-5 select-none sm:px-6"
+      className="controle flex min-h-svh flex-col items-center justify-center bg-(--cor-fundo-app) px-4 py-5 select-none sm:px-6"
       aria-label="Controle do veículo"
     >
       <div className="controle-layout grid w-full max-w-5xl items-start">
