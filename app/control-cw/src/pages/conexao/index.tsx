@@ -49,7 +49,7 @@ function Conexao({ bluetooth, abrirControle }: PropriedadesConexao) {
 
   return (
     <section
-      className="conexao flex min-h-svh flex-col bg-(--conexao-fundo) text-left text-(--cor-amarelo-texto)"
+      className="conexao flex min-h-svh flex-col bg-(--cor-fundo-app) text-left text-(--cor-amarelo-texto)"
       aria-label="Conexão Bluetooth"
     >
       <header className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b-2 border-(--cor-azul-controles) px-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
@@ -63,7 +63,9 @@ function Conexao({ bluetooth, abrirControle }: PropriedadesConexao) {
               <span>Conectado ao dispositivo:</span>
               <span className="min-w-0 wrap-anywhere text-black">{bluetooth.conectado.nome}</span>
             </>
-          ) : 'Desconectado'}
+          ) : (
+            <span className="relative -top-[2px]">Desconectado</span>
+          )}
         </p>
       </header>
 
