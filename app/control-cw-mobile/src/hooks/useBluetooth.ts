@@ -87,7 +87,8 @@ export function useBluetooth(
       const encontrados = new Map(ciclo.dados.encontrados.map((dispositivo) => [dispositivo.id, dispositivo]));
       const registrar = (dispositivo: DispositivoBluetooth) => {
         if (ciclo.dados.pareados.some((pareado) => pareado.id === dispositivo.id)) return;
-        if (encontrados.get(dispositivo.id)?.nome === dispositivo.nome) return;
+        const anterior = encontrados.get(dispositivo.id);
+        if (anterior?.nome === dispositivo.nome && anterior.tecnologia === dispositivo.tecnologia) return;
 
         encontrados.set(dispositivo.id, dispositivo);
         publicar(ciclo, { encontrados: Array.from(encontrados.values()) });
@@ -95,6 +96,9 @@ export function useBluetooth(
 
       const resultados = await ciclo.servico.procurar(registrar);
       resultados.forEach(registrar);
+      if (ciclo.dados.encontrados.length === 0 && resultados.length > 0) {
+        publicar(ciclo, { mensagem: 'Os dispositivos detectados já estão em Dispositivos pareados.' });
+      }
     } catch (erro) {
       publicar(ciclo, { mensagem: erro instanceof Error ? erro.message : 'Não foi possível procurar dispositivos Bluetooth.' });
     } finally {
@@ -124,6 +128,10 @@ export function useBluetooth(
 
     const dispositivo = ciclo.dados.pareados.find((pareado) => pareado.id === id);
     if (!dispositivo) return;
+    if (dispositivo.tecnologia === 'classico') {
+      publicar(ciclo, { mensagem: 'Este dispositivo usa Bluetooth Clássico. O protocolo de controle do app usa BLE.' });
+      return;
+    }
 
     publicar(ciclo, { operacao: 'conectando', mensagem: null });
     let perdeuConexao = false;

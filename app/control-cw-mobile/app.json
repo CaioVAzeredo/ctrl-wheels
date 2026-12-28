@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "control-cw-mobile",
+    "name": "CTRL Wheels",
     "slug": "control-cw-mobile",
     "scheme": "ctrlwheels",
     "version": "1.0.0",
     "orientation": "landscape",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/ctrl-wheels-icon.png",
     "userInterfaceStyle": "light",
     "plugins": [
       "expo-router",
@@ -20,21 +20,31 @@
     ],
     "ios": {
       "bundleIdentifier": "com.ctrlwheels.controle",
+      "icon": "./src/assets/logo.png",
       "requireFullScreen": true,
       "supportsTablet": true
     },
     "android": {
       "package": "com.ctrlwheels.controle",
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_CONNECT"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "c17f0a0a-5bbb-4e48-ac18-a7821ab43242"
+      }
     }
   }
 }

@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Polygon } from 'react-native-svg';
 import Analogico from '../../components/analogico';
@@ -178,7 +179,7 @@ export default function Controle({
   return (
     <SafeAreaView style={estilos.tela}>
       <StatusBar hidden />
-      <View style={estilos.tela} onLayout={({ nativeEvent }) => {
+      <GestureHandlerRootView style={estilos.tela} onLayout={({ nativeEvent }) => {
         const { width, height } = nativeEvent.layout;
         atualizarArea({ largura: width, altura: height });
       }}>
@@ -233,7 +234,7 @@ export default function Controle({
             )}
           </ScrollView>
         )}
-      </View>
+      </GestureHandlerRootView>
     </SafeAreaView>
   );
 }

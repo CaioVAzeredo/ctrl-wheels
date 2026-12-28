@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fromByteArray, toByteArray } from 'base64-js';
+import { requireOptionalNativeModule } from 'expo';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { PermissionsAndroid, Platform } from 'react-native';
 import { BleManager, ScanMode, State } from 'react-native-ble-plx';
@@ -14,6 +15,13 @@ const uuidNivelBateria = '00002a19-0000-1000-8000-00805f9b34fb';
 const nomeDesconhecido = 'Dispositivo sem nome';
 const tempoBusca = 10000;
 const tempoConexao = 10000;
+
+type EncontradoClassico = { id: string; nome: string | null; tecnologia: 'classico' | null };
+
+type ModuloBluetoothClassico = {
+  procurar: () => Promise<EncontradoClassico[]>;
+  addListener: (evento: 'onDeviceFound', listener: (dispositivo: EncontradoClassico) => void) => { remove: () => void };
+};
 
 let gerenciador: BleManager | undefined;
 let fechamentoPendente: Promise<void> = Promise.resolve();
@@ -54,7 +62,6 @@ async function aguardarEstado(instancia: BleManager): Promise<State> {
 }
 
 async function prepararBluetooth() {
-  await pedirPermissoes();
   gerenciador ??= new BleManager();
 
   const estado = await aguardarEstado(gerenciador);
@@ -81,7 +88,7 @@ function salvarPareados(dispositivos: readonly DispositivoBluetooth[]) {
   return AsyncStorage.setItem(chavePareados, JSON.stringify(dispositivos));
 }
 
-async function procurar(aoEncontrar: (dispositivo: DispositivoBluetooth) => void): Promise<DispositivoBluetooth[]> {
+async function procurarBle(aoEncontrar: (dispositivo: DispositivoBluetooth) => void): Promise<DispositivoBluetooth[]> {
   const instancia = await prepararBluetooth();
   const encontrados = new Map<string, DispositivoBluetooth>();
 
@@ -99,7 +106,11 @@ async function procurar(aoEncontrar: (dispositivo: DispositivoBluetooth) => void
       else resolver(Array.from(encontrados.values()));
     }
 
-    void instancia.startDeviceScan(null, { scanMode: ScanMode.LowLatency }, (erro, dispositivo) => {
+    const opcoes = Platform.OS === 'android'
+      ? { scanMode: ScanMode.LowLatency, legacyScan: Number(Platform.Version) < 26 }
+      : null;
+
+    void instancia.startDeviceScan(null, opcoes, (erro, dispositivo) => {
       if (encerrada) return;
       if (erro) {
         void encerrar(erro);
@@ -111,12 +122,55 @@ async function procurar(aoEncontrar: (dispositivo: DispositivoBluetooth) => void
       const nome = dispositivo.name || dispositivo.localName;
       const anterior = encontrados.get(dispositivo.id);
       if (!anterior || (anterior.nome === nomeDesconhecido && nome && nome !== anterior.nome)) {
-        const encontrado = { id: dispositivo.id, nome: nome || nomeDesconhecido };
+        const encontrado: DispositivoBluetooth = { id: dispositivo.id, nome: nome || nomeDesconhecido, tecnologia: 'ble' };
         encontrados.set(encontrado.id, encontrado);
         aoEncontrar(encontrado);
       }
     }).catch((erro) => encerrar(erro));
   });
+}
+
+async function procurar(aoEncontrar: (dispositivo: DispositivoBluetooth) => void): Promise<DispositivoBluetooth[]> {
+  await pedirPermissoes();
+  if (Platform.OS !== 'android') return procurarBle(aoEncontrar);
+
+  const modulo = requireOptionalNativeModule<ModuloBluetoothClassico>('CtrlWheelsBluetoothClassico');
+  if (!modulo) throw new Error('Instale a build atualizada do CTRL Wheels para procurar dispositivos Bluetooth Clássico.');
+
+  const encontrados = new Map<string, DispositivoBluetooth>();
+  function registrar(dispositivo: DispositivoBluetooth) {
+    const id = dispositivo.id.toUpperCase();
+    const anterior = encontrados.get(id);
+    const nome = dispositivo.nome !== nomeDesconhecido ? dispositivo.nome : anterior?.nome ?? nomeDesconhecido;
+    if (anterior?.nome === nome && anterior.tecnologia === dispositivo.tecnologia) return;
+
+    const atualizado = { ...dispositivo, id, nome };
+    encontrados.set(id, atualizado);
+    aoEncontrar(atualizado);
+  }
+
+  function registrarClassico(dispositivo: EncontradoClassico) {
+    registrar({ id: dispositivo.id, nome: dispositivo.nome || nomeDesconhecido, tecnologia: dispositivo.tecnologia ?? undefined });
+  }
+
+  let erroBuscaClassica: unknown;
+  const observador = modulo.addListener('onDeviceFound', registrarClassico);
+  try {
+    const resultados = await modulo.procurar();
+    resultados.forEach(registrarClassico);
+  } catch (erro) {
+    erroBuscaClassica = erro;
+  } finally {
+    observador.remove();
+  }
+
+  try {
+    await procurarBle(registrar);
+  } catch (erro) {
+    if (!encontrados.size) throw erro;
+  }
+  if (erroBuscaClassica && !encontrados.size) throw erroBuscaClassica;
+  return Array.from(encontrados.values());
 }
 
 function cancelarConexao(instancia: BleManager, id: string) {
@@ -212,6 +266,7 @@ function criarSessao(instancia: BleManager, dispositivo: Device, aoDesconectar: 
 }
 
 async function conectar(id: string, aoDesconectar: () => void) {
+  await pedirPermissoes();
   const instancia = await prepararBluetooth();
   await fechamentoPendente;
 

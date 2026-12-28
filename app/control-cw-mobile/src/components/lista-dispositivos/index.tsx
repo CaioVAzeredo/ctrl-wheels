@@ -58,7 +58,9 @@ export default function ListaDispositivos({
               },
             ]}
           >
-            <Text style={[estilos.nome, { fontSize: escala, lineHeight: escala * 1.25 }]}>{dispositivo.nome}</Text>
+            <Text style={[estilos.nome, { fontSize: escala, lineHeight: escala * 1.25 }]}>
+              {dispositivo.nome}{dispositivo.tecnologia === 'classico' ? ' (Clássico)' : ''}
+            </Text>
           </Pressable>
         );
       })}

@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import type { GestureResponderEvent, NativeTouchEvent } from 'react-native';
+import { usePanGesture } from 'react-native-gesture-handler';
+import type { GestureTouchEvent, TouchData } from 'react-native-gesture-handler';
 
 const centro = { horizontal: 0, vertical: 0 };
 
@@ -10,7 +11,7 @@ export function useArrasteCircular(
 ) {
   const [posicao, atualizarPosicao] = useState(centro);
   const [arrastando, atualizarArrastando] = useState(false);
-  const toque = useRef<{ id: NativeTouchEvent['identifier']; origemX: number; origemY: number } | null>(null);
+  const toque = useRef<{ id: number; origemX: number; origemY: number } | null>(null);
   const ultimaPosicao = useRef(centro);
 
   function centralizar() {
@@ -51,12 +52,12 @@ export function useArrasteCircular(
     return () => clearInterval(intervalo);
   }, [arrastando, aoMover]);
 
-  function mover(dedo: NativeTouchEvent) {
+  function mover(dedo: TouchData) {
     const inicio = toque.current;
     if (!inicio) return;
 
-    const horizontal = dedo.pageX - inicio.origemX;
-    const vertical = dedo.pageY - inicio.origemY;
+    const horizontal = dedo.absoluteX - inicio.origemX;
+    const vertical = dedo.absoluteY - inicio.origemY;
     const limite = tamanho * 0.4;
     const distancia = Math.hypot(horizontal, vertical);
     const proporcao = distancia > limite ? limite / distancia : 1;
@@ -71,29 +72,42 @@ export function useArrasteCircular(
     aoMover?.(horizontalPercentual, verticalPercentual);
   }
 
-  function iniciar(evento: GestureResponderEvent) {
+  function iniciar(evento: GestureTouchEvent) {
     if (toque.current || tamanho <= 0) return;
 
-    const dedo = evento.nativeEvent.changedTouches[0];
+    const dedo = evento.changedTouches[0];
     if (!dedo) return;
 
     toque.current = {
-      id: dedo.identifier,
-      origemX: dedo.pageX - dedo.locationX + tamanho / 2,
-      origemY: dedo.pageY - dedo.locationY + tamanho / 2,
+      id: dedo.id,
+      origemX: dedo.absoluteX - dedo.x + tamanho / 2,
+      origemY: dedo.absoluteY - dedo.y + tamanho / 2,
     };
     atualizarArrastando(true);
     mover(dedo);
   }
 
-  function acompanhar(evento: GestureResponderEvent) {
-    const dedo = evento.nativeEvent.changedTouches.find((item) => item.identifier === toque.current?.id);
+  function acompanhar(evento: GestureTouchEvent) {
+    const dedo = evento.changedTouches.find((item) => item.id === toque.current?.id);
     if (dedo) mover(dedo);
   }
 
-  function soltar(evento: GestureResponderEvent) {
-    if (evento.nativeEvent.changedTouches.some((item) => item.identifier === toque.current?.id)) centralizar();
+  function soltar(evento: GestureTouchEvent) {
+    if (evento.changedTouches.some((item) => item.id === toque.current?.id)) centralizar();
   }
 
-  return { posicao, iniciar, acompanhar, soltar, centralizar };
+  const gesto = usePanGesture({
+    minDistance: 0,
+    shouldCancelWhenOutside: false,
+    cancelsJSResponder: false,
+    cancelsTouchesInView: false,
+    runOnJS: true,
+    onTouchesDown: iniciar,
+    onTouchesMove: acompanhar,
+    onTouchesUp: soltar,
+    onTouchesCancel: centralizar,
+    onFinalize: centralizar,
+  });
+
+  return { posicao, gesto };
 }

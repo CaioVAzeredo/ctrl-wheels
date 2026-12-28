@@ -1,6 +1,7 @@
 export type DispositivoBluetooth = {
   id: string;
   nome: string;
+  tecnologia?: 'classico' | 'ble';
 };
 
 export type SessaoBluetooth = {
