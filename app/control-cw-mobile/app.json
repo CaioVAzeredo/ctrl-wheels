@@ -1,27 +1,40 @@
 {
   "expo": {
-    "name": "CTRL Wheels",
+    "name": "control-cw-mobile",
     "slug": "control-cw-mobile",
     "scheme": "ctrlwheels",
     "version": "1.0.0",
-    "orientation": "default",
-    "icon": "./assets/icone.png",
-    "backgroundColor": "#070031",
-    "android": {
-      "package": "com.ctrlwheels.controle"
-    },
-    "ios": {
-      "bundleIdentifier": "com.ctrlwheels.controle"
-    },
+    "orientation": "landscape",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
     "plugins": [
+      "expo-router",
+      "./plugins/withWindowsCmakePaths.js",
       [
         "react-native-ble-plx",
         {
           "neverForLocation": true,
           "bluetoothAlwaysPermission": "Permita que o CTRL Wheels encontre e controle o carrinho por Bluetooth."
         }
-      ],
-      "expo-status-bar"
-    ]
+      ]
+    ],
+    "ios": {
+      "bundleIdentifier": "com.ctrlwheels.controle",
+      "requireFullScreen": true,
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.ctrlwheels.controle",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
   }
 }
